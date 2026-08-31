@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { getApiUrl } from './config/api.js';
 
 function App() {
   // Auth State
@@ -122,7 +123,7 @@ function App() {
 
   const fetchUserProfile = async (authToken) => {
     try {
-      const res = await fetch('/api/auth/me', {
+      const res = await fetch(getApiUrl('/api/auth/me'), {
         headers: { 'Authorization': `Bearer ${authToken}` },
       });
       const data = await res.json();
@@ -138,7 +139,7 @@ function App() {
 
   const fetchUserDocuments = async (authToken) => {
     try {
-      const res = await fetch('/api/documents', {
+      const res = await fetch(getApiUrl('/api/documents'), {
         headers: { 'Authorization': `Bearer ${authToken || token}` },
       });
       const data = await res.json();
@@ -152,7 +153,7 @@ function App() {
 
   const fetchUserProgress = async (authToken) => {
     try {
-      const res = await fetch('/api/assessments/progress', {
+      const res = await fetch(getApiUrl('/api/assessments/progress'), {
         headers: { 'Authorization': `Bearer ${authToken || token}` },
       });
       const data = await res.json();
@@ -164,7 +165,7 @@ function App() {
 
   const fetchGoalHistory = async (authToken) => {
     try {
-      const res = await fetch('/api/gaps/history', {
+      const res = await fetch(getApiUrl('/api/gaps/history'), {
         headers: { 'Authorization': `Bearer ${authToken || token}` },
       });
       const data = await res.json();
@@ -176,7 +177,7 @@ function App() {
 
   const fetchTutorSessions = async (authToken) => {
     try {
-      const res = await fetch('/api/tutor/sessions', {
+      const res = await fetch(getApiUrl('/api/tutor/sessions'), {
         headers: { 'Authorization': `Bearer ${authToken || token}` },
       });
       const data = await res.json();
@@ -193,7 +194,7 @@ function App() {
     setAuthSuccess('');
 
     try {
-      const res = await fetch('/api/auth/register', {
+      const res = await fetch(getApiUrl('/api/auth/register'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, password }),
@@ -224,7 +225,7 @@ function App() {
     clearAllDashboardState();
 
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch(getApiUrl('/api/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -278,7 +279,7 @@ function App() {
     setUploading(true);
 
     try {
-      const res = await fetch('/api/documents/upload', {
+      const res = await fetch(getApiUrl('/api/documents/upload'), {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
         body: formData,
@@ -306,7 +307,7 @@ function App() {
   const handleViewChunks = async (docId) => {
     setDocError('');
     try {
-      const res = await fetch(`/api/documents/${docId}`, {
+      const res = await fetch(getApiUrl(`/api/documents/${docId}`), {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       const data = await res.json();
@@ -323,7 +324,7 @@ function App() {
     if (!window.confirm('Are you sure you want to delete this document and its vector chunks?')) return;
 
     try {
-      const res = await fetch(`/api/documents/${docId}`, {
+      const res = await fetch(getApiUrl(`/api/documents/${docId}`), {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` },
       });
@@ -358,7 +359,7 @@ function App() {
     setSearchLoading(true);
 
     try {
-      const res = await fetch('/api/search', {
+      const res = await fetch(getApiUrl('/api/search'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ query: queryText, limit: 5 }),
@@ -397,7 +398,7 @@ function App() {
     setChatLoading(true);
 
     try {
-      const res = await fetch('/api/chat', {
+      const res = await fetch(getApiUrl('/api/chat'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ message: userQuestion }),
@@ -433,7 +434,7 @@ function App() {
     setTestLoading(true);
 
     try {
-      const res = await fetch('/api/assessments/generate', {
+      const res = await fetch(getApiUrl('/api/assessments/generate'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ documentId: targetDocId }),
@@ -469,7 +470,7 @@ function App() {
     setTestLoading(true);
 
     try {
-      const res = await fetch(`/api/assessments/${activeAssessment.assessmentId}/answer`, {
+      const res = await fetch(getApiUrl(`/api/assessments/${activeAssessment.assessmentId}/answer`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ questionId: activeAssessment.currentQuestion.id, userAnswer: testAnswer }),
@@ -481,7 +482,7 @@ function App() {
         setTestAnswer('');
         fetchUserProgress(token);
 
-        const nextRes = await fetch(`/api/assessments/${activeAssessment.assessmentId}/next`, {
+        const nextRes = await fetch(getApiUrl(`/api/assessments/${activeAssessment.assessmentId}/next`), {
           headers: { 'Authorization': `Bearer ${token}` },
         });
         const nextData = await nextRes.json();
@@ -507,7 +508,7 @@ function App() {
     setGapError('');
     setGapLoading(true);
     try {
-      const res = await fetch('/api/gaps/analyze', {
+      const res = await fetch(getApiUrl('/api/gaps/analyze'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ goalText: targetGoal }),
@@ -532,7 +533,7 @@ function App() {
     setTutorLoading(true);
 
     try {
-      const res = await fetch('/api/tutor/start', {
+      const res = await fetch(getApiUrl('/api/tutor/start'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ topic: topicToLearn }),
@@ -577,7 +578,7 @@ function App() {
     }));
 
     try {
-      const res = await fetch(`/api/tutor/${activeTutorSession.sessionId}/chat`, {
+      const res = await fetch(getApiUrl(`/api/tutor/${activeTutorSession.sessionId}/chat`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ message: userQ }),
@@ -603,7 +604,7 @@ function App() {
 
     setTutorLoading(true);
     try {
-      const res = await fetch(`/api/tutor/${activeTutorSession.sessionId}/practice`, {
+      const res = await fetch(getApiUrl(`/api/tutor/${activeTutorSession.sessionId}/practice`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ questionId: qId, userAnswer: answerVal.trim() }),
@@ -625,7 +626,7 @@ function App() {
   const handleResumeTutorSession = async (sId) => {
     setTutorLoading(true);
     try {
-      const res = await fetch(`/api/tutor/${sId}`, {
+      const res = await fetch(getApiUrl(`/api/tutor/${sId}`), {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       const data = await res.json();
