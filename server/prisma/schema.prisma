@@ -1,0 +1,146 @@
+// Prisma Schema for Knowledge OS
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int                  @id @default(autoincrement())
+  name          String
+  email         String               @unique
+  passwordHash  String
+  createdAt     DateTime             @default(now())
+  documents     Document[]
+  chunks        DocumentChunk[]
+  assessments   Assessment[]
+  topicProgress UserTopicProgress[]
+  goals         LearningGoal[]
+  gaps          LearningGap[]
+  tutorSessions TutorSession[]
+}
+
+model Document {
+  id        Int             @id @default(autoincrement())
+  userId    Int
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  filename  String
+  fileSize  Int
+  pageCount Int             @default(0)
+  createdAt DateTime        @default(now())
+  chunks    DocumentChunk[]
+}
+
+model DocumentChunk {
+  id         Int      @id @default(autoincrement())
+  documentId Int
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content    String
+  chunkIndex Int
+  pageNumber Int?
+  embedding  Float[]
+  createdAt  DateTime @default(now())
+}
+
+model Assessment {
+  id        Int                  @id @default(autoincrement())
+  userId    Int
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  score     Float                @default(0.0)
+  status    String               @default("IN_PROGRESS") // "IN_PROGRESS" | "COMPLETED"
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+  questions AssessmentQuestion[]
+}
+
+model AssessmentQuestion {
+  id           Int        @id @default(autoincrement())
+  assessmentId Int
+  assessment   Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  topic        String
+  questionText String
+  sampleAnswer String
+  userAnswer   String?
+  isCorrect    Boolean?
+  scoreEarned  Float?     @default(0.0)
+  createdAt    DateTime   @default(now())
+}
+
+model UserTopicProgress {
+  id                Int      @id @default(autoincrement())
+  userId            Int
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic             String
+  masteryScore      Float    @default(0.0)
+  questionsAnswered Int      @default(0)
+  updatedAt         DateTime @updatedAt
+
+  @@unique([userId, topic])
+}
+
+model LearningGoal {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalText  String
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  gaps      LearningGap[]
+}
+
+model LearningGap {
+  id             Int          @id @default(autoincrement())
+  goalId         Int
+  goal           LearningGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  userId         Int
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic          String
+  status         String       // "STRONG" | "NEEDS_IMPROVEMENT" | "NOT_DEMONSTRATED"
+  currentScore   Float        @default(0.0)
+  priorityOrder  Int          @default(1)
+  recommendation String
+  createdAt      DateTime     @default(now())
+}
+
+model TutorSession {
+  id                Int                     @id @default(autoincrement())
+  userId            Int
+  user              User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic             String
+  currentScore      Float                   @default(0.0)
+  status            String                  @default("ACTIVE") // "ACTIVE" | "COMPLETED"
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+  messages          TutorMessage[]
+  practiceQuestions TutorPracticeQuestion[]
+}
+
+model TutorMessage {
+  id        Int          @id @default(autoincrement())
+  sessionId Int
+  session   TutorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sender    String       // "tutor" | "user"
+  text      String
+  createdAt DateTime     @default(now())
+}
+
+model TutorPracticeQuestion {
+  id           Int          @id @default(autoincrement())
+  sessionId    Int
+  session      TutorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  questionText String
+  sampleAnswer String
+  userAnswer   String?
+  isCorrect    Boolean?
+  scoreEarned  Float?       @default(0.0)
+  feedback     String?
+  createdAt    DateTime     @default(now())
+}

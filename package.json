@@ -1,0 +1,10 @@
+{
+  "name": "knowledge-os",
+  "version": "1.0.0",
+  "description": "Full-stack GenAI application called Knowledge OS",
+  "private": true,
+  "scripts": {
+    "dev:client": "npm run dev --prefix client",
+    "dev:server": "npm run dev --prefix server"
+  }
+}
